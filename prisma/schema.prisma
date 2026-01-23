@@ -1,0 +1,525 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model cat_estado_deuda {
+  id     Int     @id(map: "PK__cat_esta__3213E83FD93850B1") @default(autoincrement())
+  codigo String  @unique(map: "UQ__cat_esta__40F9A206F03B1618") @db.NVarChar(20)
+  nombre String  @db.NVarChar(60)
+  deuda  deuda[]
+}
+
+model cat_estado_liquidacion {
+  id     Int    @id(map: "PK__sdn_cat___3213E83FA58C8A56") @default(autoincrement())
+  codigo String @unique(map: "UQ__sdn_cat___40F9A2064E4F312D") @db.NVarChar(20)
+  nombre String @db.NVarChar(80)
+}
+
+model cat_estado_pago {
+  id     Int    @id(map: "PK__sdn_cat___3213E83F0695B541") @default(autoincrement())
+  codigo String @unique(map: "UQ__sdn_cat___40F9A2068947977A") @db.NVarChar(20)
+  nombre String @db.NVarChar(80)
+  pago   pago[]
+}
+
+model cat_estado_periodo_cobro {
+  id               Int                @id(map: "PK__cat_esta__3213E83F3AA31CD5") @default(autoincrement())
+  codigo           String             @unique(map: "UQ__cat_esta__40F9A206BA7D0403") @db.NVarChar(30)
+  nombre           String             @db.NVarChar(80)
+  contrato_periodo contrato_periodo[]
+}
+
+model cat_estado_prop_publicacion {
+  id        Int         @id(map: "PK__sdn_cat___3213E83F681E9A69") @default(autoincrement())
+  codigo    String      @unique(map: "UQ__sdn_cat___40F9A2069883E0D4") @db.NVarChar(20)
+  nombre    String      @db.NVarChar(80)
+  propiedad propiedad[]
+}
+
+model cat_estado_visita {
+  id     Int      @id(map: "PK__sdn_cat___3213E83F2BCDF6C7") @default(autoincrement())
+  codigo String   @unique(map: "uq_cat_estado_visita_codigo") @db.NVarChar(20)
+  nombre String   @db.NVarChar(80)
+  visita visita[]
+}
+
+model cat_genero {
+  id      Int       @id(map: "PK__cat_gene__3213E83F3C06E7F7") @default(autoincrement())
+  codigo  String    @unique(map: "UQ__cat_gene__40F9A206D51E3318") @db.NVarChar(10)
+  nombre  String    @db.NVarChar(50)
+  usuario usuario[]
+}
+
+model cat_medio_pago {
+  id     Int    @id(map: "PK__sdn_cat___3213E83F56290241") @default(autoincrement())
+  codigo String @unique(map: "UQ__sdn_cat___40F9A2061652AE63") @db.NVarChar(30)
+  nombre String @db.NVarChar(80)
+  pago   pago[]
+}
+
+model cat_tipo_documento {
+  id        Int         @id(map: "PK__sdn_cat___3213E83F6F60B456") @default(autoincrement())
+  codigo    String      @unique(map: "UQ__sdn_cat___40F9A20646398AAB") @db.NVarChar(30)
+  nombre    String      @db.NVarChar(80)
+  documento documento[]
+}
+
+model cat_tipo_item_liq {
+  id                  Int                   @id(map: "PK__cat_tipo__3213E83FA410694E") @default(autoincrement())
+  codigo              String                @unique(map: "UQ__cat_tipo__40F9A2066A5EAC07") @db.NVarChar(20)
+  nombre              String                @db.NVarChar(60)
+  liquidacion_detalle liquidacion_detalle[]
+}
+
+model contrato {
+  id                                       Int                @id(map: "PK__sdn_cont__3213E83F8AE4A46F") @default(autoincrement())
+  propiedad_id                             Int
+  propietario_id                           Int
+  inquilino_id                             Int
+  precio                                   Decimal?           @db.Decimal(10, 2)
+  moneda                                   String?            @default("ARS", map: "df_sdn_contrato_moneda") @db.Char(3)
+  plazo_meses                              Int?
+  fecha_inicio                             DateTime?          @db.Date
+  fecha_fin                                DateTime?          @db.Date
+  version_vigente_id                       Int?
+  estado                                   String             @default("A", map: "DF__sdn_contr__estad__6383C8BA") @db.Char(1)
+  modificado_en                            DateTime?          @db.DateTime
+  modificado_por                           Int?
+  deposito                                 Decimal?           @db.Decimal(18, 2)
+  direccion_inmueble                       String?            @db.NVarChar(255)
+  clausulas                                String?            @db.NVarChar(Max)
+  enviado_en                               DateTime?          @db.DateTime
+  cobro_garantizado                        Boolean            @default(false, map: "DF__contrato__cobro___0662F0A3")
+  usuario_contrato_inquilino_idTousuario   usuario            @relation("contrato_inquilino_idTousuario", fields: [inquilino_id], references: [id], onUpdate: NoAction, map: "fk_contrato_inquilino")
+  usuario_contrato_modificado_porTousuario usuario?           @relation("contrato_modificado_porTousuario", fields: [modificado_por], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_contrato_modificado_por")
+  propiedad                                propiedad          @relation(fields: [propiedad_id], references: [id], onUpdate: NoAction, map: "fk_contrato_propiedad")
+  usuario_contrato_propietario_idTousuario usuario            @relation("contrato_propietario_idTousuario", fields: [propietario_id], references: [id], onUpdate: NoAction, map: "fk_contrato_propietario")
+  contrato_mensaje                         contrato_mensaje[]
+  contrato_periodo                         contrato_periodo[]
+  contrato_version                         contrato_version[]
+  firma                                    firma[]
+  liquidacion                              liquidacion[]
+  pago                                     pago[]
+  ticket                                   ticket[]
+}
+
+model contrato_periodo {
+  id                       Int                      @id(map: "PK__contrato__3213E83F8E79C8A9") @default(autoincrement())
+  contrato_id              Int
+  periodo_yyyymm           String                   @db.Char(6)
+  fecha_vencimiento        DateTime?                @db.Date
+  estado                   String                   @default("N'PENDIENTE'", map: "DF_contrato_periodo_estado") @db.NVarChar(30)
+  monto                    Decimal?                 @db.Decimal(18, 2)
+  moneda                   String?                  @db.NVarChar(10)
+  creado_en                DateTime                 @default(dbgenerated("sysdatetime()"), map: "DF_contrato_periodo_creado_en")
+  contrato                 contrato                 @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_contrato_periodo_contrato")
+  cat_estado_periodo_cobro cat_estado_periodo_cobro @relation(fields: [estado], references: [codigo], onUpdate: NoAction, map: "fk_contrato_periodo_estado")
+  deuda                    deuda?
+  garantia_mov             garantia_mov[]
+  liquidacion_detalle      liquidacion_detalle[]
+  pago                     pago[]
+
+  @@unique([contrato_id, periodo_yyyymm], map: "uq_contrato_periodo_contrato_periodo")
+  @@index([estado], map: "idx_contrato_periodo_estado")
+}
+
+model contrato_version {
+  id           Int       @id(map: "PK__sdn_cont__3213E83F412D553B") @default(autoincrement())
+  contrato_id  Int
+  numero       Int
+  documento_id Int
+  hash         String    @db.NVarChar(128)
+  fecha        DateTime  @default(now(), map: "DF__sdn_contr__fecha__693CA210") @db.DateTime
+  contrato     contrato  @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_version_contrato")
+  documento    documento @relation(fields: [documento_id], references: [id], onUpdate: NoAction, map: "fk_version_documento")
+}
+
+model deuda {
+  id                  Int              @id(map: "PK__deuda__3213E83FB1056A6B") @default(autoincrement())
+  contrato_periodo_id Int              @unique(map: "uq_deuda_periodo")
+  inquilino_id        Int
+  monto_origen        Decimal          @db.Decimal(18, 2)
+  saldo               Decimal          @db.Decimal(18, 2)
+  estado              String           @default("N'ABIERTA'", map: "DF_deuda_estado") @db.NVarChar(20)
+  creado_en           DateTime         @default(dbgenerated("sysdatetime()"), map: "DF_deuda_creado_en")
+  actualizado_en      DateTime?
+  cat_estado_deuda    cat_estado_deuda @relation(fields: [estado], references: [codigo], onUpdate: NoAction, map: "fk_deuda_estado")
+  usuario             usuario          @relation(fields: [inquilino_id], references: [id], onUpdate: NoAction, map: "fk_deuda_inquilino")
+  contrato_periodo    contrato_periodo @relation(fields: [contrato_periodo_id], references: [id], onUpdate: NoAction, map: "fk_deuda_periodo")
+
+  @@index([estado], map: "idx_deuda_estado")
+  @@index([inquilino_id], map: "idx_deuda_inquilino")
+}
+
+model documento {
+  id                 Int                @id(map: "PK__sdn_docu__3213E83F3E344456") @default(autoincrement())
+  tipo               String             @db.NVarChar(50)
+  ruta               String             @db.NVarChar(255)
+  metadatos_json     String?            @db.NVarChar(Max)
+  creado_en          DateTime           @default(now(), map: "DF__sdn_docum__cread__5629CD9C") @db.DateTime
+  tipo_id            Int
+  tipo_ic            Int
+  contrato_version   contrato_version[]
+  cat_tipo_documento cat_tipo_documento @relation(fields: [tipo_ic], references: [id], onUpdate: NoAction, map: "fk_doc_tipo")
+  liquidacion        liquidacion[]
+  pago               pago[]
+
+  @@index([tipo_ic], map: "idx_documento_tipo_ic")
+  @@index([tipo_id], map: "idx_documento_tipo_id")
+}
+
+model firma {
+  id            Int      @id(map: "PK__sdn_firm__3213E83F9B36AE4C") @default(autoincrement())
+  contrato_id   Int
+  firmante_id   Int
+  rol_firmante  String?  @db.NVarChar(50)
+  fecha         DateTime @default(now(), map: "DF__sdn_firma__fecha__6E01572D") @db.DateTime
+  ip            String?  @db.NVarChar(50)
+  evidencia_otp String?  @db.NVarChar(100)
+  contrato      contrato @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_firma_contrato")
+  usuario       usuario  @relation(fields: [firmante_id], references: [id], onUpdate: NoAction, map: "fk_firma_usuario")
+}
+
+model garantia_mov {
+  id                  Int              @id(map: "PK__garantia__3213E83F9D08E0DD") @default(autoincrement())
+  contrato_periodo_id Int
+  fecha               DateTime         @default(dbgenerated("sysdatetime()"), map: "DF_garantia_mov_fecha")
+  monto               Decimal          @db.Decimal(18, 2)
+  moneda              String           @db.NVarChar(10)
+  motivo              String?          @db.NVarChar(120)
+  observacion         String?          @db.NVarChar(400)
+  creado_en           DateTime         @default(dbgenerated("sysdatetime()"), map: "DF_garantia_mov_creado_en")
+  contrato_periodo    contrato_periodo @relation(fields: [contrato_periodo_id], references: [id], onUpdate: NoAction, map: "fk_garantia_mov_periodo")
+
+  @@index([contrato_periodo_id], map: "idx_garantia_mov_periodo")
+}
+
+model liquidacion {
+  id                  Int                   @id(map: "PK__sdn_liqu__3213E83F764C9EA6") @default(autoincrement())
+  contrato_id         Int
+  periodo             String?               @db.NVarChar(20)
+  total               Decimal?              @db.Decimal(10, 2)
+  fecha_emision       DateTime?             @db.Date
+  documento_id        Int?
+  estado              String                @default("G", map: "DF__sdn_liqui__estad__778AC167") @db.Char(1)
+  contrato            contrato              @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_liquidacion_contrato")
+  documento           documento?            @relation(fields: [documento_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_liquidacion_documento")
+  liquidacion_detalle liquidacion_detalle[]
+}
+
+model liquidacion_detalle {
+  id                  Int               @id(map: "PK__liquidac__3213E83F664971F8") @default(autoincrement())
+  liquidacion_id      Int
+  contrato_periodo_id Int?
+  tipo_item           String            @db.NVarChar(20)
+  monto               Decimal           @db.Decimal(18, 2)
+  descripcion         String?           @db.NVarChar(200)
+  creado_en           DateTime          @default(dbgenerated("sysdatetime()"), map: "DF_liq_det_creado_en")
+  liquidacion         liquidacion       @relation(fields: [liquidacion_id], references: [id], onUpdate: NoAction, map: "fk_liq_det_liq")
+  contrato_periodo    contrato_periodo? @relation(fields: [contrato_periodo_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_liq_det_periodo")
+  cat_tipo_item_liq   cat_tipo_item_liq @relation(fields: [tipo_item], references: [codigo], onUpdate: NoAction, map: "fk_liq_det_tipo")
+
+  @@index([liquidacion_id], map: "idx_liq_det_liq")
+  @@index([contrato_periodo_id], map: "idx_liq_det_periodo")
+  @@index([tipo_item], map: "idx_liq_det_tipo")
+}
+
+model notificacion {
+  id          Int      @id(map: "PK__sdn_noti__3213E83FDD40539D") @default(autoincrement())
+  usuario_id  Int
+  tipo        String?  @db.NVarChar(50)
+  mensaje     String?  @db.NVarChar(255)
+  fecha_envio DateTime @default(now(), map: "DF__sdn_notif__fecha__02FC7413") @db.DateTime
+  estado      String   @default("N", map: "DF__sdn_notif__estad__03F0984C") @db.Char(1)
+  usuario     usuario  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "fk_notificacion_usuario")
+
+  @@index([estado], map: "idx_notificacion_estado")
+}
+
+model pago {
+  id                       Int              @id(map: "PK__sdn_pago__3213E83F8677FBBA") @default(autoincrement())
+  contrato_id              Int
+  periodo                  String?          @db.NVarChar(20)
+  monto                    Decimal?         @db.Decimal(10, 2)
+  moneda                   String?          @default("ARS", map: "df_sdn_pago_moneda") @db.Char(3)
+  fecha_pago               DateTime?        @db.Date
+  medio                    String?          @default("N'transferencia'", map: "df_sdn_pago_medio") @db.NVarChar(30)
+  comprobante_documento_id Int?
+  estado                   String?          @db.NVarChar(20)
+  modificado_en            DateTime?        @db.DateTime
+  modificado_por           Int?
+  contrato_periodo_id      Int
+  contrato                 contrato         @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_pago_contrato")
+  contrato_periodo         contrato_periodo @relation(fields: [contrato_periodo_id], references: [id], onUpdate: NoAction, map: "fk_pago_contrato_periodo")
+  documento                documento?       @relation(fields: [comprobante_documento_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pago_documento")
+  cat_estado_pago          cat_estado_pago? @relation(fields: [estado], references: [codigo], onDelete: NoAction, onUpdate: NoAction, map: "fk_pago_estado")
+  cat_medio_pago           cat_medio_pago?  @relation(fields: [medio], references: [codigo], onDelete: NoAction, onUpdate: NoAction, map: "fk_pago_medio")
+  usuario                  usuario?         @relation(fields: [modificado_por], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_pago_modificado_por")
+  pago_tx                  pago_tx[]
+
+  @@index([contrato_id], map: "idx_pago_contrato_id")
+  @@index([contrato_periodo_id], map: "idx_pago_contrato_periodo_id")
+  @@index([estado], map: "idx_pago_estado")
+  @@index([medio], map: "idx_pago_medio")
+}
+
+model pago_tx {
+  id          Int       @id(map: "PK__pago_tx__3213E83FA0C59AFF") @default(autoincrement())
+  pago_id     Int
+  proveedor   String    @db.NVarChar(40)
+  external_id String    @db.NVarChar(100)
+  estado_tx   String    @default("N'PENDIENTE'", map: "DF_pago_tx_estado") @db.NVarChar(30)
+  bruto       Decimal?  @db.Decimal(18, 2)
+  comision    Decimal?  @db.Decimal(18, 2)
+  neto        Decimal?  @db.Decimal(18, 2)
+  moneda      String?   @db.NVarChar(10)
+  recibido_en DateTime?
+  raw_json    String?   @db.NVarChar(Max)
+  creado_en   DateTime  @default(dbgenerated("sysdatetime()"), map: "DF_pago_tx_creado_en")
+  pago        pago      @relation(fields: [pago_id], references: [id], onUpdate: NoAction, map: "fk_pago_tx_pago")
+
+  @@unique([proveedor, external_id], map: "uq_pago_tx_proveedor_external")
+  @@index([estado_tx], map: "idx_pago_tx_estado")
+  @@index([pago_id], map: "idx_pago_tx_pago_id")
+}
+
+model propiedad {
+  id                                        Int                          @id(map: "PK__sdn_prop__3213E83FA5338632") @default(autoincrement())
+  propietario_id                            Int
+  titulo                                    String                       @db.NVarChar(100)
+  tipo                                      String?                      @db.NVarChar(50)
+  ambientes                                 Int?
+  superficie                                Decimal?                     @db.Decimal(10, 2)
+  barrio                                    String?                      @db.NVarChar(100)
+  lat                                       Decimal?                     @db.Decimal(9, 6)
+  lng                                       Decimal?                     @db.Decimal(9, 6)
+  expensas_mensuales                        Decimal?                     @db.Decimal(10, 2)
+  moneda_expensas                           String?                      @default("ARS", map: "df_sdn_propiedad_moneda_expensas") @db.Char(3)
+  precio_publicado                          Decimal?                     @db.Decimal(10, 2)
+  moneda_precio                             String?                      @default("ARS", map: "df_sdn_propiedad_moneda_precio") @db.Char(3)
+  condiciones                               String?                      @db.NVarChar(255)
+  estado                                    String                       @default("A", map: "DF__sdn_propi__estad__59063A47") @db.Char(1)
+  creado_en                                 DateTime                     @default(now(), map: "DF__sdn_propi__cread__59FA5E80") @db.DateTime
+  modificado_en                             DateTime?                    @db.DateTime
+  modificado_por                            Int?
+  estado_pub_id                             Int?
+  calle                                     String?                      @db.NVarChar(120)
+  numero                                    String?                      @db.NVarChar(10)
+  piso                                      String?                      @db.NVarChar(10)
+  dpto                                      String?                      @db.NVarChar(10)
+  ciudad                                    String?                      @db.NVarChar(80)
+  provincia                                 String?                      @db.NVarChar(80)
+  cp                                        String?                      @db.NVarChar(10)
+  direccion                                 String?                      @db.NVarChar(300)
+  banos                                     Int                          @default(0, map: "DF_propiedad_banos") @db.TinyInt
+  cocheras                                  Int                          @default(0, map: "DF_propiedad_cocheras") @db.TinyInt
+  estado_construccion                       String?                      @db.NVarChar(30)
+  pileta                                    Boolean                      @default(false, map: "DF_propiedad_pileta")
+  gimnasio                                  Boolean                      @default(false, map: "DF_propiedad_gimnasio")
+  parrilla                                  Boolean                      @default(false, map: "DF_propiedad_parrilla")
+  vigilancia                                Boolean                      @default(false, map: "DF_propiedad_vigilancia")
+  encargado                                 Boolean                      @default(false, map: "DF_propiedad_encargado")
+  ascensor                                  Boolean                      @default(false, map: "DF_propiedad_ascensor")
+  quincho                                   Boolean                      @default(false, map: "DF_propiedad_quincho")
+  laundry                                   Boolean                      @default(false, map: "DF_propiedad_laundry")
+  tiene_sum                                 Boolean                      @default(false, map: "DF_propiedad_tiene_sum")
+  antiguedad_anios                          Int?
+  antiguedad                                String?                      @db.NVarChar(20)
+  contrato                                  contrato[]
+  cat_estado_prop_publicacion               cat_estado_prop_publicacion? @relation(fields: [estado_pub_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_prop_estado_pub")
+  usuario_propiedad_modificado_porTousuario usuario?                     @relation("propiedad_modificado_porTousuario", fields: [modificado_por], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_propiedad_modificado_por")
+  usuario_propiedad_propietario_idTousuario usuario                      @relation("propiedad_propietario_idTousuario", fields: [propietario_id], references: [id], onUpdate: NoAction, map: "fk_propiedad_usuario")
+  propiedad_foto                            propiedad_foto[]
+  visita                                    visita[]
+
+  @@index([estado_pub_id], map: "idx_prop_estado_pub")
+  @@index([lat, lng], map: "idx_propiedad_lat_lng")
+  @@index([provincia, ciudad, barrio], map: "idx_propiedad_prov_ciudad_barrio")
+}
+
+model rol {
+  id      Int       @id(map: "PK__sdn_rol__3213E83F0564FDD8") @default(autoincrement())
+  nombre  String    @unique(map: "uq_rol_nombre") @db.NVarChar(50)
+  usuario usuario[]
+}
+
+model ticket {
+  id                                     Int                 @id(map: "PK__sdn_tick__3213E83F23264095") @default(autoincrement())
+  contrato_id                            Int?
+  creador_id                             Int
+  asignado_a_id                          Int?
+  categoria                              String?             @default("N'general'", map: "df_sdn_ticket_categoria") @db.NVarChar(50)
+  prioridad                              String?             @default("N'media'", map: "df_sdn_ticket_prioridad") @db.NVarChar(20)
+  estado                                 String              @default("A", map: "DF__sdn_ticke__estad__7C4F7684") @db.Char(1)
+  descripcion                            String?             @db.NVarChar(Max)
+  creado_en                              DateTime            @default(now(), map: "DF__sdn_ticke__cread__7D439ABD") @db.DateTime
+  cerrado_en                             DateTime?           @db.DateTime
+  modificado_en                          DateTime?           @db.DateTime
+  modificado_por                         Int?
+  creado_por                             Int?
+  usuario_ticket_asignado_a_idTousuario  usuario?            @relation("ticket_asignado_a_idTousuario", fields: [asignado_a_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_ticket_asignado")
+  contrato                               contrato?           @relation(fields: [contrato_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_ticket_contrato")
+  usuario_ticket_creador_idTousuario     usuario             @relation("ticket_creador_idTousuario", fields: [creador_id], references: [id], onUpdate: NoAction, map: "fk_ticket_creador")
+  usuario_ticket_modificado_porTousuario usuario?            @relation("ticket_modificado_porTousuario", fields: [modificado_por], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_ticket_modificado_por")
+  ticket_comentario                      ticket_comentario[]
+
+  @@index([asignado_a_id], map: "idx_ticket_asignado")
+}
+
+model usuario {
+  id                                          Int                   @id(map: "PK__sdn_usua__3213E83F9F87A0C0") @default(autoincrement())
+  nombre                                      String                @db.NVarChar(100)
+  email                                       String                @unique(map: "UQ__sdn_usua__AB6E6164E1F21384") @db.NVarChar(320)
+  telefono                                    String?               @db.NVarChar(20)
+  rol_id                                      Int
+  estado                                      String                @default("A", map: "DF__sdn_usuar__estad__5165187F") @db.Char(1)
+  creado_en                                   DateTime              @default(now(), map: "DF__sdn_usuar__cread__52593CB8") @db.DateTime
+  modificado_en                               DateTime?             @db.DateTime
+  modificado_por                              Int?
+  apellido                                    String                @db.NVarChar(100)
+  fecha_nacimiento                            DateTime?             @db.Date
+  edad                                        Int?
+  genero                                      String?               @db.NVarChar(10)
+  email_verificado                            Boolean               @default(false, map: "DF_usuario_email_verificado")
+  email_verificado_en                         DateTime?
+  dni                                         String                @default("", map: "DF_usuario_dni") @db.NVarChar(20)
+  contrato_contrato_inquilino_idTousuario     contrato[]            @relation("contrato_inquilino_idTousuario")
+  contrato_contrato_modificado_porTousuario   contrato[]            @relation("contrato_modificado_porTousuario")
+  contrato_contrato_propietario_idTousuario   contrato[]            @relation("contrato_propietario_idTousuario")
+  contrato_mensaje                            contrato_mensaje[]
+  deuda                                       deuda[]
+  firma                                       firma[]
+  notificacion                                notificacion[]
+  pago                                        pago[]
+  propiedad_propiedad_modificado_porTousuario propiedad[]           @relation("propiedad_modificado_porTousuario")
+  propiedad_propiedad_propietario_idTousuario propiedad[]           @relation("propiedad_propietario_idTousuario")
+  ticket_ticket_asignado_a_idTousuario        ticket[]              @relation("ticket_asignado_a_idTousuario")
+  ticket_ticket_creador_idTousuario           ticket[]              @relation("ticket_creador_idTousuario")
+  ticket_ticket_modificado_porTousuario       ticket[]              @relation("ticket_modificado_porTousuario")
+  ticket_comentario                           ticket_comentario[]
+  cat_genero                                  cat_genero?           @relation(fields: [genero], references: [codigo], onDelete: NoAction, onUpdate: NoAction, map: "fk_usuario_genero")
+  usuario                                     usuario?              @relation("usuarioTousuario", fields: [modificado_por], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "fk_usuario_modificado_por")
+  other_usuario                               usuario[]             @relation("usuarioTousuario")
+  rol                                         rol                   @relation(fields: [rol_id], references: [id], onUpdate: NoAction, map: "fk_usuario_rol")
+  usuario_cred                                usuario_cred?
+  usuario_email_verif                         usuario_email_verif[]
+  visita                                      visita[]
+
+  @@index([estado], map: "idx_usuario_estado")
+  @@index([genero], map: "idx_usuario_genero")
+  @@index([rol_id], map: "idx_usuario_rol_id")
+}
+
+model usuario_cred {
+  id                  Int       @id(map: "pk_sdn_usuario_cred_id") @default(autoincrement())
+  usuario_id          Int       @unique(map: "uq_usuario_cred_usuario")
+  password_hash       String    @db.NVarChar(255)
+  password_algo       String    @db.NVarChar(20)
+  password_updated_en DateTime  @default(dbgenerated("sysdatetime()"), map: "df_sdn_usuario_cred_updated_en") @db.DateTime
+  must_change         Boolean   @default(false, map: "df_sdn_usuario_cred_must_change")
+  failed_attempts     Int       @default(0, map: "df_sdn_usuario_cred_fail")
+  locked_hasta        DateTime? @db.DateTime
+  mfa_enabled         Boolean   @default(false, map: "df_sdn_usuario_cred_mfa")
+  mfa_secret          String?   @db.NVarChar(160)
+  usuario             usuario   @relation(fields: [usuario_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "fk_usuario_cred_usuario")
+}
+
+model usuario_email_verif {
+  id             Int       @id(map: "PK__usuario___3213E83FDD03A69E") @default(autoincrement())
+  usuario_id     Int
+  email_objetivo String    @db.NVarChar(320)
+  codigo         String    @db.NVarChar(16)
+  expira_en      DateTime
+  usado          Boolean   @default(false, map: "DF_usuario_email_verif_usado")
+  usado_en       DateTime?
+  intentos       Int       @default(0, map: "DF_usuario_email_verif_intentos")
+  ip_solicitante String?   @db.NVarChar(45)
+  creado_en      DateTime  @default(dbgenerated("sysdatetime()"), map: "DF_usuario_email_verif_creado_en")
+  usuario        usuario   @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "fk_usuario_email_verif_usuario")
+}
+
+model visita {
+  id                Int                @id(map: "PK__sdn_visi__3213E83F38D2D620") @default(autoincrement())
+  propiedad_id      Int
+  inquilino_id      Int
+  fecha_hora        DateTime           @db.DateTime
+  estado            String?            @db.NVarChar(20)
+  notas             String?            @db.NVarChar(255)
+  creado_en         DateTime           @default(now(), map: "DF__sdn_visit__cread__5EBF139D") @db.DateTime
+  estado_calendario String?            @default("DISPONIBLE", map: "DF_visita_estado_calendario") @db.NVarChar(20)
+  cat_estado_visita cat_estado_visita? @relation(fields: [estado_calendario], references: [codigo], onDelete: NoAction, onUpdate: NoAction, map: "fk_visita_estado_cal")
+  propiedad         propiedad          @relation(fields: [propiedad_id], references: [id], onUpdate: NoAction, map: "fk_visita_propiedad")
+  usuario           usuario            @relation(fields: [inquilino_id], references: [id], onUpdate: NoAction, map: "fk_visita_usuario")
+
+  @@index([inquilino_id], map: "idx_visita_inquilino_id")
+  @@index([propiedad_id], map: "idx_visita_propiedad_id")
+}
+
+model propiedad_disponibilidad {
+  id           Int      @id(map: "PK__propieda__3213E83F7BA82452") @default(autoincrement())
+  propiedad_id Int
+  day_of_week  Int      @db.TinyInt
+  start_time   DateTime @db.Time
+  end_time     DateTime @db.Time
+  creado_en    DateTime @default(now(), map: "DF__propiedad__cread__67DE6983") @db.DateTime
+  creado_por   Int?
+}
+
+model propiedad_foto {
+  id           Int       @id(map: "PK__propieda__3213E83F9A130023") @default(autoincrement())
+  propiedad_id Int
+  ruta         String    @db.NVarChar(500)
+  es_portada   Boolean   @default(false, map: "DF_propiedad_foto_es_portada")
+  orden        Int       @default(1, map: "DF_propiedad_foto_orden") @db.TinyInt
+  creado_en    DateTime  @default(dbgenerated("sysdatetime()"), map: "DF_propiedad_foto_creado_en")
+  propiedad    propiedad @relation(fields: [propiedad_id], references: [id], onUpdate: NoAction, map: "fk_propiedad_foto_propiedad")
+
+  @@unique([propiedad_id, orden], map: "uq_propiedad_foto_orden")
+  @@index([propiedad_id, orden], map: "idx_propiedad_foto_propiedad")
+}
+
+model contrato_mensaje {
+  id          Int      @id(map: "PK__contrato__3213E83F83D35383") @default(autoincrement())
+  contrato_id Int
+  usuario_id  Int
+  mensaje     String
+  creado_en   DateTime @default(now(), map: "DF__contrato___cread__7EC1CEDB") @db.DateTime
+  contrato    contrato @relation(fields: [contrato_id], references: [id], onUpdate: NoAction, map: "fk_contrato_mensaje_contrato")
+  usuario     usuario  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "fk_contrato_mensaje_usuario")
+
+  @@index([contrato_id, creado_en], map: "idx_contrato_mensaje_contrato_creado")
+  @@index([usuario_id], map: "idx_contrato_mensaje_usuario")
+}
+
+model flyway_schema_history {
+  installed_rank Int      @id(map: "flyway_schema_history_pk")
+  version        String?  @db.NVarChar(50)
+  description    String?  @db.NVarChar(200)
+  type           String   @db.NVarChar(20)
+  script         String
+  checksum       Int?
+  installed_by   String   @db.NVarChar(100)
+  installed_on   DateTime @default(now(), map: "DF__flyway_sc__insta__79FD19BE") @db.DateTime
+  execution_time Int
+  success        Boolean
+
+  @@index([success], map: "flyway_schema_history_s_idx")
+}
+
+model ticket_comentario {
+  id         Int      @id(map: "PK__ticket_c__3213E83FE9A4BCAC") @default(autoincrement())
+  ticket_id  Int
+  usuario_id Int
+  mensaje    String
+  creado_en  DateTime @default(now(), map: "DF__ticket_co__cread__019E3B86") @db.DateTime
+  ticket     ticket   @relation(fields: [ticket_id], references: [id], onUpdate: NoAction, map: "fk_ticket_comentario_ticket")
+  usuario    usuario  @relation(fields: [usuario_id], references: [id], onUpdate: NoAction, map: "fk_ticket_comentario_usuario")
+
+  @@index([ticket_id, creado_en], map: "idx_ticket_comentario_ticket_creado")
+  @@index([usuario_id], map: "idx_ticket_comentario_usuario")
+}
